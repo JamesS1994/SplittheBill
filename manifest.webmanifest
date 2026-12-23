@@ -1,0 +1,16 @@
+{
+  "name": "Split the Bill",
+  "short_name": "Split the Bill",
+  "description": "Photograph the bill, tap who had what and see what everyone owes",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ff6b7d",
+  "theme_color": "#ff6b7d",
+  "icons": [
+    {"src": "icons/torn-icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/torn-icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/torn-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
