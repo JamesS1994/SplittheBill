@@ -70,7 +70,7 @@ ${c.left?`<div class="note">${money(c.un)} of items isn’t assigned to anyone y
 <h2 style="margin-top:16px">Gratuity for everyone</h2>
 <div class="seg">${S.billTip?`<button id="tb" data-do="billtip" aria-pressed="${S.tip.mode==='bill'}">On the bill, ${money(S.billTip)}</button>`:''}${pr.map(x=>`<button id="tp${x*10}" data-do="tip" data-v="${x}" aria-pressed="${S.tip.mode==='pct'&&S.tip.pct===x}">${x?x+'%':'None'}</button>`).join('')}<label class="row">Other<input id="tipc" inputmode="decimal" style="width:76px;text-align:right" value="${custom?S.tip.pct:''}" placeholder="0" aria-label="Other gratuity percent">%</label></div>
 <div id="sums"></div></section><div id="slips"></div>
-<section class="slip"><h2>Send it round</h2><div class="seg">${navigator.share?'<button class="pri" id="share" data-do="share">Share the split</button>':''}<button ${navigator.share?'':'class="pri"'} id="copy" data-do="copy">Copy the split</button><button id="new" data-do="new">New bill, same people</button></div><textarea id="fallback" readonly hidden rows="8" style="width:100%;font:inherit" aria-label="Split as text"></textarea></section>`}
+<section class="slip"><h2>Send it round</h2><div class="seg">${navigator.share?'<button class="pri" id="share" data-do="share">Share the split</button>':''}<button ${navigator.share?'':'class="pri"'} id="copy" data-do="copy">Copy the split</button><button id="new" data-do="new">New bill, same people</button><button id="clearbill" class="danger" data-do="askclear">Clear Bill</button></div><textarea id="fallback" readonly hidden rows="8" style="width:100%;font:inherit" aria-label="Split as text"></textarea></section>`}
 ];
 function parts(){ /* live bits that must not redraw the field being typed in */
   const c=calc();
@@ -121,12 +121,14 @@ const DO={
   tip(d){S.tip={mode:'pct',pct:+d.v}},billtip(){S.tip={mode:'bill',pct:0}},
   payer(d){S.payer=d.id},stop(){busy?.abort()},mode(d){put(KEYM,d.v);setOpen=true;msg=''},
   new(){keep('Bill cleared');const p=S.people,n=S.n,y=S.payer;S={...fresh(),people:p,payer:y,n,step:1};thumbs=[];msg='';return 1},
+  clearall(){busy?.abort();$('sure').close();S=fresh();thumbs=[];msg='';undo=null;$('toast').hidden=true;return 1},
   undo(){if(undo)S=JSON.parse(undo);$('toast').hidden=true},
   async share(){try{await navigator.share({text:text()})}catch(e){if(e.name!=='AbortError')DO.copy()}},
   async copy(){const t=text();try{await navigator.clipboard.writeText(t);toast('Copied, ready to paste')}catch{const e=$('fallback');e.hidden=false;e.value=t;e.focus();e.select()}}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.go){S.step=+d.go;draw(1)}else if(d.do==='copy'||d.do==='share')DO[d.do]();else if(d.do)draw(DO[d.do](d))});
+  if(d.do==='askclear')$('sure').showModal();else if(d.do==='keep')$('sure').close();
+  else if(d.go){S.step=+d.go;draw(1)}else if(d.do==='copy'||d.do==='share')DO[d.do]();else if(d.do)draw(DO[d.do](d))});
 document.addEventListener('submit',e=>{e.preventDefault();const v=$('newname').value.trim();if(!v)return;
   let c=0;while(c<8&&S.people.some(p=>p.c%8===c))c++;S.people.push({id:uid(),name:v,c:c<8?c:S.people.length});draw();$('newname').focus()});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;

@@ -1,5 +1,5 @@
 // Bump VERSION whenever the app changes so phones pick up the update.
-const VERSION = 'splitbill-1.0.0';
+const VERSION = 'splitbill-1.1.0';
 const READER = 'splitbill-reader-1'; // the big photo-reading files, kept across app updates; bump if vendor/ changes
 const SHELL = ['./', 'index.html', 'app.js', 'reader.js', 'manifest.webmanifest', 'vendor/figtree.woff2', 'icons/torn-icon.svg', 'icons/torn-icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));

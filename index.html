@@ -51,6 +51,8 @@ h2{font-size:19px;font-weight:800;margin:0}p{margin:0 0 14px}.soft{color:var(--s
 .note{background:var(--lemon);color:var(--dark);border-radius:10px;padding:10px 12px;margin:12px 0}
 .ok{background:var(--fill);color:var(--ink)}
 .set{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}.set summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.danger{background:light-dark(#b3142f,#ff8f9c);color:light-dark(#fff,#2a0a1c)}
+dialog{border:0;border-radius:18px;padding:22px 20px 10px;width:min(360px,calc(100vw - 32px));background:var(--paper);color:var(--ink)}dialog::backdrop{background:#1a0511b3}dialog p{margin-top:8px}
 .reading{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--fill) 30%,var(--pri) 50%,var(--fill) 70%) 0/300%;animation:r 1.4s linear infinite;margin:14px 0}
 @keyframes r{from{background-position:100%}to{background-position:0}}
 .item{border-top:1px dashed var(--soft);padding:14px 0}
@@ -82,6 +84,8 @@ footer .row{margin-top:8px}footer .pri{min-width:120px}
 <nav id="nav" aria-label="Steps"></nav></header>
 <main class="wrap" id="main"></main>
 <footer><div class="wrap" id="foot"></div></footer>
+<dialog id="sure" aria-labelledby="sureh" aria-describedby="surep"><h2 id="sureh">Clear this bill?</h2><p id="surep">Are you sure you want to clear the data? This removes the bill, the people and who had what. It can’t be undone.</p>
+<div class="photo"><button id="no" data-do="keep" autofocus>No</button><button id="yes" class="danger" data-do="clearall">Yes</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="reader.js"></script>
 <script src="app.js"></script></body></html>
