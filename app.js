@@ -3,6 +3,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#
 const COL=['#ffc531','#7cc7ff','#c3a8ff','#6fdcc0','#ff9f6b','#ffa3d1','#c6e25b','#d9bda4'];
 const STEPS=['People','Bill','Share','Totals'],KEY='splitthebill';
 const fresh=()=>({step:0,people:[{id:'me',name:'Me',c:0}],lines:[],place:'',cur:'£',adj:0,tip:{mode:'pct',pct:0},billTip:0,printed:0,payer:'me',sample:false,n:1});
+const APP='1.1.1'; /* keep in step with VERSION in sw.js */
 const KEYM='splitthebill-reader',KEYK='splitthebill-key';
 const get=k=>{try{return localStorage.getItem(k)||''}catch{return''}},put=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
 const mode=()=>get(KEYM)||'phone';
@@ -70,7 +71,7 @@ ${c.left?`<div class="note">${money(c.un)} of items isn’t assigned to anyone y
 <h2 style="margin-top:16px">Gratuity for everyone</h2>
 <div class="seg">${S.billTip?`<button id="tb" data-do="billtip" aria-pressed="${S.tip.mode==='bill'}">On the bill, ${money(S.billTip)}</button>`:''}${pr.map(x=>`<button id="tp${x*10}" data-do="tip" data-v="${x}" aria-pressed="${S.tip.mode==='pct'&&S.tip.pct===x}">${x?x+'%':'None'}</button>`).join('')}<label class="row">Other<input id="tipc" inputmode="decimal" style="width:76px;text-align:right" value="${custom?S.tip.pct:''}" placeholder="0" aria-label="Other gratuity percent">%</label></div>
 <div id="sums"></div></section><div id="slips"></div>
-<section class="slip"><h2>Send it round</h2><div class="seg">${navigator.share?'<button class="pri" id="share" data-do="share">Share the split</button>':''}<button ${navigator.share?'':'class="pri"'} id="copy" data-do="copy">Copy the split</button><button id="new" data-do="new">New bill, same people</button><button id="clearbill" class="danger" data-do="askclear">Clear Bill</button></div><textarea id="fallback" readonly hidden rows="8" style="width:100%;font:inherit" aria-label="Split as text"></textarea></section>`}
+<section class="slip"><h2>Send it round</h2><div class="seg">${navigator.share?'<button class="pri" id="share" data-do="share">Share the split</button>':''}<button ${navigator.share?'':'class="pri"'} id="copy" data-do="copy">Copy the split</button><button id="new" data-do="new">New bill, same people</button><button id="clearbill" class="danger" data-do="askclear">Clear Bill</button></div><textarea id="fallback" readonly hidden rows="8" style="width:100%;font:inherit" aria-label="Split as text"></textarea><p class="sm soft" style="margin:8px 0 0">Version ${APP}</p></section>`}
 ];
 function parts(){ /* live bits that must not redraw the field being typed in */
   const c=calc();
@@ -172,5 +173,10 @@ async function read(files){
   }catch(e){if(e?.code!=='cancelled')msg=e?.code==='api'&&e.detail?'Anthropic said: '+e.detail:ERR[e?.code]||'The bill couldn’t be read this time. Try again, or type the lines in.'}
   finally{if(busy===ctl)busy=null;draw()}}
 draw();
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&isSecureContext){
+  const sw=navigator.serviceWorker,had=!!sw.controller;let stale=false;
+  const refresh=()=>{if(stale&&!busy&&!$('sure').open&&!document.activeElement?.matches('input')){stale=false;location.reload()}};
+  sw.addEventListener('controllerchange',()=>{if(had){stale=true;refresh()}}); /* a new version took over: show it, the bill is saved */
+  sw.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){r.update().catch(()=>{});refresh()}})).catch(()=>{});
+}
 }

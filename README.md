@@ -14,6 +14,6 @@ People, bills and settings are stored only on the device. Nothing personal, and 
 - `index.html`: page and styles
 - `app.js`: screens and the splitting sums
 - `reader.js`: turns photos into bill lines
-- `sw.js`: offline support. Bump `VERSION` with each change so phones update
+- `sw.js`: offline support. Bump `VERSION`, and `APP` in `app.js`, with each change so phones update
 - `vendor/`: Tesseract and the Figtree font, with their licences
 - `tests/reader.test.js`: run with `node --test tests/reader.test.js`
